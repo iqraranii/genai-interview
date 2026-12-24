@@ -1,5 +1,4 @@
-const { CanvasFactory } = require("pdf-parse/worker")
-const pdfParse = require("pdf-parse")
+const { getDocument, extractText } = require("unpdf")
 const {generateInterviewReport,generateResumePdf} = require("../services/ai.service")
 const interviewReportModel = require("../models/interviewReport.model")
 
@@ -12,7 +11,8 @@ const interviewReportModel = require("../models/interviewReport.model")
 
 async function generateInterviewReportController(req, res){
     
-    const resumeContent = await (new pdfParse.PDFParse({data: Uint8Array.from(req.file.buffer), CanvasFactory})).getText()
+    const pdfDoc = await getDocument({ data: new Uint8Array(req.file.buffer) }).promise;
+    const resumeContent = await extractText(pdfDoc, { mergePages: true });
     const { selfDescription, jobDescription } = req.body
 
     const interViewreportbyAi = await generateInterviewReport({
