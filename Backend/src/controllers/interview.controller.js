@@ -11,8 +11,8 @@ const interviewReportModel = require("../models/interviewReport.model")
 
 async function generateInterviewReportController(req, res){
     
-    const pdfData = await pdfParse(req.file.buffer);
-    const resumeContent = { text: pdfData.text };
+     const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText()
+     const { selfDescription, jobDescription } = req.body
 
     const interViewreportbyAi = await generateInterviewReport({
         resume: resumeContent.text,
