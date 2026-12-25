@@ -1,4 +1,3 @@
-const { getDocument, extractText } = require("unpdf")
 const {generateInterviewReport,generateResumePdf} = require("../services/ai.service")
 const interviewReportModel = require("../models/interviewReport.model")
 
@@ -11,9 +10,8 @@ const interviewReportModel = require("../models/interviewReport.model")
 
 async function generateInterviewReportController(req, res){
     
+    const { getDocument, extractText } = await import("unpdf");
     const pdfDoc = await getDocument({ data: new Uint8Array(req.file.buffer) }).promise;
-    const resumeContent = await extractText(pdfDoc, { mergePages: true });
-    const { selfDescription, jobDescription } = req.body
 
     const interViewreportbyAi = await generateInterviewReport({
         resume: resumeContent.text,
